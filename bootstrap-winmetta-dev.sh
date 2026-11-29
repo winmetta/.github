@@ -5,8 +5,8 @@
 # usually ~/winmetta). Steps, in order:
 #   1. check git and gh (logged in) are available
 #   2. link the shared workspace files into the workspace root: AGENTS.md, GEMINI.md,
-#      .editorconfig, .markdownlint.json and .vscode/extensions.json. The VS Code workspace file
-#      is not linked: open it from .github/winmetta.code-workspace.
+#      .editorconfig, .markdownlint.json and .vscode (the shared VS Code settings, tasks and
+#      extensions). Open the workspace root as a folder in VS Code.
 #   3. clone the repos below next to this one (existing clones are left alone)
 #   4. run bootstrap-dev-env/bootstrap.sh: mise, CLI tools, git, shell, editors (macOS)
 #   5. install this repo's git hooks (lefthook)
@@ -121,8 +121,21 @@ link() {
     fi
 }
 
+# Older versions linked only .vscode/extensions.json inside a real .vscode directory. Remove
+# that directory when it holds nothing but that old link, so .vscode can become one symlink.
+migrate_old_vscode_dir() {
+    local dir="${WORKSPACE}/.vscode" old="${WORKSPACE}/.vscode/extensions.json"
+    [[ -d "${dir}" && ! -L "${dir}" && -L "${old}" ]] || return 0
+    [[ "$(readlink "${old}")" == "../${REPO_NAME}/.vscode/extensions.json" ]] || return 0
+    [[ "$(find "${dir}" -mindepth 1 | wc -l | tr -d ' ')" -eq 1 ]] || return 0
+    log_info "migrate  ${dir}: removing the old extensions.json link"
+    run rm "${old}"
+    run rmdir "${dir}"
+}
+
 link_workspace_files() {
-    link "../${REPO_NAME}/.vscode/extensions.json" .vscode/extensions.json
+    migrate_old_vscode_dir
+    link "${REPO_NAME}/.vscode-base" .vscode
     link "${REPO_NAME}/.editorconfig" .editorconfig
     link "${REPO_NAME}/.markdownlint.json" .markdownlint.json
     link "${REPO_NAME}/AGENTS.md" AGENTS.md
@@ -262,7 +275,7 @@ print_summary() {
         printf 'Fix the cause and re-run this script; finished steps are skipped.\n' >&2
         return 1
     fi
-    printf 'Done. Open a new terminal so mise is active, then open %s/winmetta.code-workspace in VS Code.\n' "${REPO_DIR}"
+    printf 'Done. Open a new terminal so mise is active, then open %s in VS Code as a folder.\n' "${WORKSPACE}"
 }
 
 main() {
