@@ -46,7 +46,11 @@
 
   // markdownlint rules live in the shared .markdownlint.json.
 
-  // Keep search and the file watcher fast across many repos.
+  // Keep search and the file watcher fast across many repos. Only well-known cache, build and
+  // virtual-environment folders are listed: Node (node_modules, dist, .turbo), Astro, Playwright,
+  // Python (.venv, __pycache__, .mypy_cache, .pytest_cache, .ruff_cache), coverage reports,
+  // generic .cache folders and Elixir's _build. Folders that hold real files, such as documents,
+  // stay searchable.
   "search.exclude": {
     "**/node_modules": true,
     "**/dist": true,
@@ -54,13 +58,29 @@
     "**/.turbo": true,
     "**/test-results": true,
     "**/playwright-report": true,
-    "**/package-lock.json": true
+    "**/package-lock.json": true,
+    "**/.cache": true,
+    "**/coverage": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/.mypy_cache": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/_build": true
   },
   "files.watcherExclude": {
     "**/node_modules/**": true,
     "**/dist/**": true,
     "**/.astro/**": true,
     "**/.turbo/**": true,
-    "**/.git/objects/**": true
+    "**/.git/objects/**": true,
+    "**/.cache/**": true,
+    "**/coverage/**": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.pytest_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/_build/**": true
   }
 }
