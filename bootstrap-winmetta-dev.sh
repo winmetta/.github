@@ -48,6 +48,8 @@ SKIP_TOOLS=0
 SKIP_PLATFORM=0
 DRY_RUN=0
 FAILURES=""
+# With --dry-run, the paths a migration would have removed, so link() reports them as new.
+DRY_REMOVED=""
 
 usage() {
     sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
@@ -107,10 +109,19 @@ check_prerequisites() {
     gh auth status >/dev/null 2>&1 || die "gh is not logged in. Run: gh auth login"
 }
 
+# remove_for_migration <path> <rm|rmdir>: remove an old link or directory, or with --dry-run
+# only print it and remember it, so link() later treats the path as gone.
+remove_for_migration() {
+    run "$2" "$1"
+    if [[ "${DRY_RUN}" -eq 1 ]]; then DRY_REMOVED="${DRY_REMOVED}${1}"$'\n'; fi
+}
+
 # link <target> <path relative to the workspace root>
 link() {
     local target="$1" path="${WORKSPACE}/$2"
-    if [[ -L "${path}" && "$(readlink "${path}")" == "${target}" ]]; then
+    if [[ "${DRY_REMOVED}" == *"${path}"$'\n'* ]]; then
+        run ln -s "${target}" "${path}"
+    elif [[ -L "${path}" && "$(readlink "${path}")" == "${target}" ]]; then
         log_info "ok       ${path} -> ${target}"
     elif [[ -e "${path}" || -L "${path}" ]]; then
         log_warn "skipped  ${path} already exists and is not a symlink to ${target}; move it aside and re-run"
@@ -130,7 +141,7 @@ migrate_old_vscode_dir() {
     [[ "$(find "${dir}" -mindepth 1 | wc -l | tr -d ' ')" -eq 1 ]] || return 0
     log_info "migrate  ${dir}: removing the old extensions.json link"
     run rm "${old}"
-    run rmdir "${dir}"
+    remove_for_migration "${dir}" rmdir
 }
 
 # Older versions linked AGENTS.md and GEMINI.md to the repo's own files of the same name, which
@@ -140,7 +151,7 @@ migrate_old_link() {
     local path="${WORKSPACE}/$1"
     [[ -L "${path}" && "$(readlink "${path}")" == "$2" ]] || return 0
     log_info "migrate  ${path}: removing the old link to $2"
-    run rm "${path}"
+    remove_for_migration "${path}" rm
 }
 
 link_workspace_files() {

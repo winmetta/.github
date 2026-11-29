@@ -184,6 +184,16 @@ test_old_agents_links_are_migrated() {
     check "GEMINI.md link moves to the base file" test "$(readlink "${WS}/GEMINI.md")" = ".github/GEMINI-base.md"
 }
 
+test_dry_run_reports_migration_without_skipping() {
+    new_workspace
+    ln -s ".github/AGENTS.md" "${WS}/AGENTS.md"
+    local out
+    out="$(run_bootstrap --dry-run --skip-tools --skip-platform 2>&1)"
+    check "dry run keeps the old link" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS.md"
+    check "dry run does not say the link is skipped" bash -c '! grep -q "skipped .*AGENTS.md"' <<<"${out}"
+    check "dry run says the new link would be created" grep -q "would run: ln -s .*AGENTS-base.md" <<<"${out}"
+}
+
 test_own_vscode_directory_is_kept() {
     new_workspace
     mkdir -p "${WS}/.vscode"
@@ -206,6 +216,7 @@ main() {
     test_old_vscode_directory_is_migrated
     test_own_vscode_directory_is_kept
     test_old_agents_links_are_migrated
+    test_dry_run_reports_migration_without_skipping
     if [[ "${FAILURES}" -gt 0 ]]; then
         echo "${FAILURES} failed"
         exit 1
