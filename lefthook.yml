@@ -28,7 +28,7 @@ pre-commit:
     gitleaks:
       run: gitleaks git --staged --redact
 
-# Commit messages follow Conventional Commits (see AGENTS.md):
+# Commit messages follow Conventional Commits (see AGENTS-base.md):
 #   <type>(<optional scope>): <description>
 commit-msg:
   skip:

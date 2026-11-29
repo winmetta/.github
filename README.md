@@ -2,7 +2,8 @@
 
 Org-wide defaults, shared AI-agent context, and the **starting point for workspace setup** for every repo in the [Win Metta](https://winmetta.org/about/) GitHub organization.
 
-- [AGENTS.md](AGENTS.md): context for AI coding agents about Win Metta and the local workspace
+- [AGENTS-base.md](AGENTS-base.md): context for AI coding agents about Win Metta and the local workspace. The workspace root's `AGENTS.md` links to it. [AGENTS.md](AGENTS.md) is the agents file for this repo itself.
+- [GEMINI-base.md](GEMINI-base.md): the Gemini / Antigravity additions to that context. The workspace root's `GEMINI.md` links to it. [GEMINI.md](GEMINI.md) is the one for this repo.
 - [profile/README.md](profile/README.md): the public introduction displayed on the Win Metta GitHub organization's Overview tab
 - [bootstrap-winmetta-dev.sh](bootstrap-winmetta-dev.sh): sets up everything for developing `winmetta-platform` and the related repos: workspace symlinks, repo clones, shared dev tools, git hooks, the platform's dependencies and its agent skills
 - [scripts/bootstrap-winmetta-dev.test.sh](scripts/bootstrap-winmetta-dev.test.sh): tests for that script, run in a throwaway workspace with stub tools
@@ -68,7 +69,8 @@ Options: `--skip-tools` (step 4, when the machine is already set up), `--skip-pl
 ├── .editorconfig -> .github/.editorconfig
 ├── .markdownlint.json -> .github/.markdownlint.json
 ├── .vscode -> .github/.vscode-base
-├── AGENTS.md -> .github/AGENTS.md
+├── AGENTS.md -> .github/AGENTS-base.md
+├── GEMINI.md -> .github/GEMINI-base.md
 ├── agent-skills/                     # the shared skill catalog
 ├── bootstrap-dev-env/                # machine setup
 ├── winmetta-platform/
@@ -135,6 +137,6 @@ gh api -X PATCH repos/winmetta/.github -f 'security_and_analysis[secret_scanning
 
 `winmetta-platform` is an [Astro](https://astro.build/) static site with React islands, Tailwind CSS and shadcn/ui, in an npm-workspaces monorepo run with Turborepo. Its own `./scripts/setup-local-dev.sh` installs Node 24 and npm 11 (from `.nvmrc` and `packageManager`), locked dependencies and the Playwright browser. Tooling: ESLint, Prettier, TypeScript, Vitest for unit tests and Playwright for browser smoke tests. No Docker, database or env file is needed for local work. Terraform and Azure tooling arrive with Phase 2 deployment and are not installed yet.
 
-## Editing AGENTS.md
+## Editing AGENTS-base.md
 
-Edit `.github/AGENTS.md` (the workspace-root `AGENTS.md` is just a symlink to it), then commit and push from inside `.github/`. Other developers get the update with `git -C .github pull`.
+Edit `.github/AGENTS-base.md` (the workspace-root `AGENTS.md` is just a symlink to it; `.github/AGENTS.md` is only for this repo), then commit and push from inside `.github/`. Other developers get the update with `git -C .github pull`.

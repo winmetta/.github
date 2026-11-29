@@ -101,7 +101,7 @@ test_full_run_links_and_clones() {
     run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
     local status=$?
     expect_status "run exits 0" 0 "${status}"
-    check "AGENTS.md is linked" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS.md"
+    check "AGENTS.md is linked" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS-base.md"
     check ".vscode is linked to .vscode-base" test "$(readlink "${WS}/.vscode")" = ".github/.vscode-base"
     check "workspace file is not linked" test ! -e "${WS}/winmetta.code-workspace" -a ! -L "${WS}/winmetta.code-workspace"
     local repo
@@ -175,6 +175,15 @@ test_old_vscode_directory_is_migrated() {
     check "old .vscode directory becomes a link" test "$(readlink "${WS}/.vscode")" = ".github/.vscode-base"
 }
 
+test_old_agents_links_are_migrated() {
+    new_workspace
+    ln -s ".github/AGENTS.md" "${WS}/AGENTS.md"
+    ln -s ".github/GEMINI.md" "${WS}/GEMINI.md"
+    run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
+    check "AGENTS.md link moves to the base file" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS-base.md"
+    check "GEMINI.md link moves to the base file" test "$(readlink "${WS}/GEMINI.md")" = ".github/GEMINI-base.md"
+}
+
 test_own_vscode_directory_is_kept() {
     new_workspace
     mkdir -p "${WS}/.vscode"
@@ -196,6 +205,7 @@ main() {
     test_existing_file_is_not_overwritten
     test_old_vscode_directory_is_migrated
     test_own_vscode_directory_is_kept
+    test_old_agents_links_are_migrated
     if [[ "${FAILURES}" -gt 0 ]]; then
         echo "${FAILURES} failed"
         exit 1

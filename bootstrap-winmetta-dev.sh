@@ -133,13 +133,25 @@ migrate_old_vscode_dir() {
     run rmdir "${dir}"
 }
 
+# Older versions linked AGENTS.md and GEMINI.md to the repo's own files of the same name, which
+# now describe this repo only. Remove such an old link so link() can point it at the -base file.
+# migrate_old_link <path relative to the workspace root> <old target>
+migrate_old_link() {
+    local path="${WORKSPACE}/$1"
+    [[ -L "${path}" && "$(readlink "${path}")" == "$2" ]] || return 0
+    log_info "migrate  ${path}: removing the old link to $2"
+    run rm "${path}"
+}
+
 link_workspace_files() {
     migrate_old_vscode_dir
+    migrate_old_link AGENTS.md "${REPO_NAME}/AGENTS.md"
+    migrate_old_link GEMINI.md "${REPO_NAME}/GEMINI.md"
     link "${REPO_NAME}/.vscode-base" .vscode
     link "${REPO_NAME}/.editorconfig" .editorconfig
     link "${REPO_NAME}/.markdownlint.json" .markdownlint.json
-    link "${REPO_NAME}/AGENTS.md" AGENTS.md
-    link "${REPO_NAME}/GEMINI.md" GEMINI.md
+    link "${REPO_NAME}/AGENTS-base.md" AGENTS.md
+    link "${REPO_NAME}/GEMINI-base.md" GEMINI.md
 }
 
 # clone_repo <name> <required|optional>: an optional repo that cannot be cloned is only a warning.
