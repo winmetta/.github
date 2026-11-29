@@ -1,0 +1,66 @@
+{
+  // Shared Win Metta VS Code settings. The workspace root (~/winmetta) links .vscode to this
+  // folder, so opening ~/winmetta as a folder applies them to every repo cloned under it.
+  // Recommended extensions live in extensions.json, tasks in tasks.json.
+  // VS Code reads .vscode/ only from the folder you open, so a .vscode/ inside a repo is
+  // ignored here: put settings every repo needs in this file. See .github/README.md.
+
+  // Whitespace and line endings come from the shared .editorconfig.
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+
+  // Format on save, but only with the formatter each repo configures.
+  "editor.formatOnSave": true,
+  "prettier.requireConfig": true,
+  "[shellscript]": {
+    "editor.defaultFormatter": "mkhl.shfmt"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[astro]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // The workspace root holds many repos; find each repo's ESLint config.
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.validate": ["javascript", "typescript", "typescriptreact", "astro"],
+
+  // markdownlint rules live in the shared .markdownlint.json.
+
+  // Keep search and the file watcher fast across many repos.
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.astro": true,
+    "**/.turbo": true,
+    "**/test-results": true,
+    "**/playwright-report": true,
+    "**/package-lock.json": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.astro/**": true,
+    "**/.turbo/**": true,
+    "**/.git/objects/**": true
+  }
+}

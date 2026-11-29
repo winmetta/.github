@@ -2,7 +2,8 @@
 
 Org-wide defaults, shared AI-agent context, and the **starting point for workspace setup** for every repo in the [Win Metta](https://winmetta.org/about/) GitHub organization.
 
-- [AGENTS.md](AGENTS.md): context for AI coding agents about Win Metta and the local workspace
+- [AGENTS-base.md](AGENTS-base.md): context for AI coding agents about Win Metta and the local workspace. The workspace root's `AGENTS.md` links to it. [AGENTS.md](AGENTS.md) is the agents file for this repo itself.
+- [GEMINI-base.md](GEMINI-base.md): the Gemini / Antigravity additions to that context. The workspace root's `GEMINI.md` links to it. [GEMINI.md](GEMINI.md) is the one for this repo.
 - [profile/README.md](profile/README.md): the public introduction displayed on the Win Metta GitHub organization's Overview tab
 - [bootstrap-winmetta-dev.sh](bootstrap-winmetta-dev.sh): sets up everything for developing `winmetta-platform` and the related repos: workspace symlinks, repo clones, shared dev tools, git hooks, the platform's dependencies and its agent skills
 - [scripts/bootstrap-winmetta-dev.test.sh](scripts/bootstrap-winmetta-dev.test.sh): tests for that script, run in a throwaway workspace with stub tools
@@ -14,8 +15,7 @@ Org-wide defaults, shared AI-agent context, and the **starting point for workspa
 - [.github/workflows/ci.yml](.github/workflows/ci.yml): the CI job `checks` that runs the same checks on every pull request
 - [scripts/conventional-commit.sh](scripts/conventional-commit.sh): the Conventional Commits check shared by the git hook and CI
 - [rulesets/default.json](rulesets/default.json): the branch ruleset for the default branch, the same as `winmetta-platform`'s
-- [.vscode/extensions.json](.vscode/extensions.json): recommended (optional) VS Code extensions, shared by the whole workspace
-- [winmetta.code-workspace](winmetta.code-workspace): the VS Code workspace file (settings and tasks for the whole workspace)
+- [.vscode-base/](.vscode-base): the shared VS Code settings, tasks and recommended (optional) extensions for the whole workspace. The workspace root links `.vscode` to it. It is not named `.vscode` so that VS Code does not read it when you open this repo alone.
 
 ## Developer setup
 
@@ -68,8 +68,9 @@ Options: `--skip-tools` (step 4, when the machine is already set up), `--skip-pl
 ├── .github/                          # this repo
 ├── .editorconfig -> .github/.editorconfig
 ├── .markdownlint.json -> .github/.markdownlint.json
-├── .vscode/extensions.json -> ../.github/.vscode/extensions.json
-├── AGENTS.md -> .github/AGENTS.md
+├── .vscode -> .github/.vscode-base
+├── AGENTS.md -> .github/AGENTS-base.md
+├── GEMINI.md -> .github/GEMINI-base.md
 ├── agent-skills/                     # the shared skill catalog
 ├── bootstrap-dev-env/                # machine setup
 ├── winmetta-platform/
@@ -77,15 +78,17 @@ Options: `--skip-tools` (step 4, when the machine is already set up), `--skip-pl
 └── <repo-name>/                      # other winmetta repos, cloned as needed
 ```
 
-#### Open the workspace in VS Code
+#### Open the workspace root in VS Code
 
-Open the workspace file from `.github/`, where it lives. The setup script does not link it into the workspace root:
+Open the workspace root as a folder. There is no `.code-workspace` file to maintain: every repo cloned under the root appears in the Explorer, and Source Control detects new repos by itself.
 
 ```bash
-code "$WORKSPACE/.github/winmetta.code-workspace"
+code "$WORKSPACE"
 ```
 
-Or, in VS Code, use **File → Open Workspace from File…** and choose `winmetta.code-workspace` inside `.github/`. Don't link or copy it into the workspace root: VS Code resolves symlinks, so `.` would still be the `.github` folder, and a copy would drift. The file lists its folders relative to `.github`, sorted by name: `.` (this repo, shown as `.github`), `../agent-skills`, `../bootstrap-dev-env`, `../winmetta-platform` and `../winmetta-platform-private`. Keep that order when you add a `{ "name": "<repo>", "path": "../<repo>" }` entry for another repo. The tasks run from the workspace root (`options.cwd` is `${workspaceFolder:.github}/..`), so their commands such as `./bootstrap-dev-env/bootstrap.sh` are relative to it. Opening the workspace gives you the shared editor settings, a prompt for the recommended extensions, and **Tasks: Run Task** entries for the setup scripts.
+The root's `.vscode` links to `.github/.vscode-base`, which holds `settings.json` (shared editor settings), `tasks.json` (**Tasks: Run Task** entries for the setup, lint and Markdown scripts, which run from the workspace root) and `extensions.json` (a prompt for the recommended extensions). Edit the files in `.github/.vscode-base/`, never through a copy.
+
+**A `.vscode/` folder inside a repo is not read when you open the workspace root.** VS Code reads settings, tasks and `extensions.json` from the `.vscode` folder of the folder you open. The multi-root documentation describes a `.vscode` folder "in each root folder" and says nothing about nested ones, so a repo's own `.vscode/settings.json` or `extensions.json` is expected to be ignored here. Put a setting every repo needs in `.github/.vscode-base/settings.json`, and open that repo alone as a folder when it needs its own `.vscode`. This is based on the documentation as of 2026-11-29, which does not state it outright. Re-check the current official documentation ([workspaces](https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces), [settings](https://code.visualstudio.com/docs/configure/settings)), or test it, before relying on it or after a VS Code upgrade. Don't take an AI agent's memory as the source.
 
 ### 3. Clone other repos
 
@@ -134,6 +137,6 @@ gh api -X PATCH repos/winmetta/.github -f 'security_and_analysis[secret_scanning
 
 `winmetta-platform` is an [Astro](https://astro.build/) static site with React islands, Tailwind CSS and shadcn/ui, in an npm-workspaces monorepo run with Turborepo. Its own `./scripts/setup-local-dev.sh` installs Node 24 and npm 11 (from `.nvmrc` and `packageManager`), locked dependencies and the Playwright browser. Tooling: ESLint, Prettier, TypeScript, Vitest for unit tests and Playwright for browser smoke tests. No Docker, database or env file is needed for local work. Terraform and Azure tooling arrive with Phase 2 deployment and are not installed yet.
 
-## Editing AGENTS.md
+## Editing AGENTS-base.md
 
-Edit `.github/AGENTS.md` (the workspace-root `AGENTS.md` is just a symlink to it), then commit and push from inside `.github/`. Other developers get the update with `git -C .github pull`.
+Edit `.github/AGENTS-base.md` (the workspace-root `AGENTS.md` is just a symlink to it; `.github/AGENTS.md` is only for this repo), then commit and push from inside `.github/`. Other developers get the update with `git -C .github pull`.

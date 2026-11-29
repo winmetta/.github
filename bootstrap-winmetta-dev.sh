@@ -5,8 +5,8 @@
 # usually ~/winmetta). Steps, in order:
 #   1. check git and gh (logged in) are available
 #   2. link the shared workspace files into the workspace root: AGENTS.md, GEMINI.md,
-#      .editorconfig, .markdownlint.json and .vscode/extensions.json. The VS Code workspace file
-#      is not linked: open it from .github/winmetta.code-workspace.
+#      .editorconfig, .markdownlint.json and .vscode (the shared VS Code settings, tasks and
+#      extensions). Open the workspace root as a folder in VS Code.
 #   3. clone the repos below next to this one (existing clones are left alone)
 #   4. run bootstrap-dev-env/bootstrap.sh: mise, CLI tools, git, shell, editors (macOS)
 #   5. install this repo's git hooks (lefthook)
@@ -48,6 +48,8 @@ SKIP_TOOLS=0
 SKIP_PLATFORM=0
 DRY_RUN=0
 FAILURES=""
+# With --dry-run, the paths a migration would have removed, so link() reports them as new.
+DRY_REMOVED=""
 
 usage() {
     sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
@@ -107,10 +109,19 @@ check_prerequisites() {
     gh auth status >/dev/null 2>&1 || die "gh is not logged in. Run: gh auth login"
 }
 
+# remove_for_migration <path> <rm|rmdir>: remove an old link or directory, or with --dry-run
+# only print it and remember it, so link() later treats the path as gone.
+remove_for_migration() {
+    run "$2" "$1"
+    if [[ "${DRY_RUN}" -eq 1 ]]; then DRY_REMOVED="${DRY_REMOVED}${1}"$'\n'; fi
+}
+
 # link <target> <path relative to the workspace root>
 link() {
     local target="$1" path="${WORKSPACE}/$2"
-    if [[ -L "${path}" && "$(readlink "${path}")" == "${target}" ]]; then
+    if [[ "${DRY_REMOVED}" == *"${path}"$'\n'* ]]; then
+        run ln -s "${target}" "${path}"
+    elif [[ -L "${path}" && "$(readlink "${path}")" == "${target}" ]]; then
         log_info "ok       ${path} -> ${target}"
     elif [[ -e "${path}" || -L "${path}" ]]; then
         log_warn "skipped  ${path} already exists and is not a symlink to ${target}; move it aside and re-run"
@@ -121,12 +132,37 @@ link() {
     fi
 }
 
+# Older versions linked only .vscode/extensions.json inside a real .vscode directory. Remove
+# that directory when it holds nothing but that old link, so .vscode can become one symlink.
+migrate_old_vscode_dir() {
+    local dir="${WORKSPACE}/.vscode" old="${WORKSPACE}/.vscode/extensions.json"
+    [[ -d "${dir}" && ! -L "${dir}" && -L "${old}" ]] || return 0
+    [[ "$(readlink "${old}")" == "../${REPO_NAME}/.vscode/extensions.json" ]] || return 0
+    [[ "$(find "${dir}" -mindepth 1 | wc -l | tr -d ' ')" -eq 1 ]] || return 0
+    log_info "migrate  ${dir}: removing the old extensions.json link"
+    run rm "${old}"
+    remove_for_migration "${dir}" rmdir
+}
+
+# Older versions linked AGENTS.md and GEMINI.md to the repo's own files of the same name, which
+# now describe this repo only. Remove such an old link so link() can point it at the -base file.
+# migrate_old_link <path relative to the workspace root> <old target>
+migrate_old_link() {
+    local path="${WORKSPACE}/$1"
+    [[ -L "${path}" && "$(readlink "${path}")" == "$2" ]] || return 0
+    log_info "migrate  ${path}: removing the old link to $2"
+    remove_for_migration "${path}" rm
+}
+
 link_workspace_files() {
-    link "../${REPO_NAME}/.vscode/extensions.json" .vscode/extensions.json
+    migrate_old_vscode_dir
+    migrate_old_link AGENTS.md "${REPO_NAME}/AGENTS.md"
+    migrate_old_link GEMINI.md "${REPO_NAME}/GEMINI.md"
+    link "${REPO_NAME}/.vscode-base" .vscode
     link "${REPO_NAME}/.editorconfig" .editorconfig
     link "${REPO_NAME}/.markdownlint.json" .markdownlint.json
-    link "${REPO_NAME}/AGENTS.md" AGENTS.md
-    link "${REPO_NAME}/GEMINI.md" GEMINI.md
+    link "${REPO_NAME}/AGENTS-base.md" AGENTS.md
+    link "${REPO_NAME}/GEMINI-base.md" GEMINI.md
 }
 
 # clone_repo <name> <required|optional>: an optional repo that cannot be cloned is only a warning.
@@ -262,7 +298,7 @@ print_summary() {
         printf 'Fix the cause and re-run this script; finished steps are skipped.\n' >&2
         return 1
     fi
-    printf 'Done. Open a new terminal so mise is active, then open %s/winmetta.code-workspace in VS Code.\n' "${REPO_DIR}"
+    printf 'Done. Open a new terminal so mise is active, then open %s in VS Code as a folder.\n' "${WORKSPACE}"
 }
 
 main() {

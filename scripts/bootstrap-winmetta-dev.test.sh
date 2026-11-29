@@ -101,8 +101,8 @@ test_full_run_links_and_clones() {
     run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
     local status=$?
     expect_status "run exits 0" 0 "${status}"
-    check "AGENTS.md is linked" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS.md"
-    check ".vscode/extensions.json is linked" test -L "${WS}/.vscode/extensions.json"
+    check "AGENTS.md is linked" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS-base.md"
+    check ".vscode is linked to .vscode-base" test "$(readlink "${WS}/.vscode")" = ".github/.vscode-base"
     check "workspace file is not linked" test ! -e "${WS}/winmetta.code-workspace" -a ! -L "${WS}/winmetta.code-workspace"
     local repo
     for repo in agent-skills bootstrap-dev-env winmetta-platform winmetta-platform-private; do
@@ -167,6 +167,41 @@ test_existing_file_is_not_overwritten() {
     check "existing .editorconfig is kept" test "$(cat "${WS}/.editorconfig")" = "mine"
 }
 
+test_old_vscode_directory_is_migrated() {
+    new_workspace
+    mkdir -p "${WS}/.vscode"
+    ln -s "../.github/.vscode/extensions.json" "${WS}/.vscode/extensions.json"
+    run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
+    check "old .vscode directory becomes a link" test "$(readlink "${WS}/.vscode")" = ".github/.vscode-base"
+}
+
+test_old_agents_links_are_migrated() {
+    new_workspace
+    ln -s ".github/AGENTS.md" "${WS}/AGENTS.md"
+    ln -s ".github/GEMINI.md" "${WS}/GEMINI.md"
+    run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
+    check "AGENTS.md link moves to the base file" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS-base.md"
+    check "GEMINI.md link moves to the base file" test "$(readlink "${WS}/GEMINI.md")" = ".github/GEMINI-base.md"
+}
+
+test_dry_run_reports_migration_without_skipping() {
+    new_workspace
+    ln -s ".github/AGENTS.md" "${WS}/AGENTS.md"
+    local out
+    out="$(run_bootstrap --dry-run --skip-tools --skip-platform 2>&1)"
+    check "dry run keeps the old link" test "$(readlink "${WS}/AGENTS.md")" = ".github/AGENTS.md"
+    check "dry run does not say the link is skipped" bash -c '! grep -q "skipped .*AGENTS.md"' <<<"${out}"
+    check "dry run says the new link would be created" grep -q "would run: ln -s .*AGENTS-base.md" <<<"${out}"
+}
+
+test_own_vscode_directory_is_kept() {
+    new_workspace
+    mkdir -p "${WS}/.vscode"
+    echo "{}" >"${WS}/.vscode/settings.json"
+    run_bootstrap --skip-tools --skip-platform >/dev/null 2>&1
+    check "own .vscode directory is kept" test -f "${WS}/.vscode/settings.json" -a ! -L "${WS}/.vscode"
+}
+
 main() {
     test_unknown_option_fails
     test_help_prints_usage
@@ -178,6 +213,10 @@ main() {
     test_public_clone_failure_is_reported
     test_dry_run_changes_nothing
     test_existing_file_is_not_overwritten
+    test_old_vscode_directory_is_migrated
+    test_own_vscode_directory_is_kept
+    test_old_agents_links_are_migrated
+    test_dry_run_reports_migration_without_skipping
     if [[ "${FAILURES}" -gt 0 ]]; then
         echo "${FAILURES} failed"
         exit 1

@@ -1,0 +1,46 @@
+{
+  // Shared Win Metta tasks. They run from the workspace root (~/winmetta), the folder you open.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Bootstrap dev environment (shared tools)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "./bootstrap-dev-env/bootstrap.sh",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Set up winmetta-platform",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "./winmetta-platform/scripts/setup-local-dev.sh",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Lint shell scripts (shellcheck + shfmt)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "shellcheck -s bash -x -P SCRIPTDIR .github/*.sh .github/scripts/*.sh bootstrap-dev-env/bootstrap.sh bootstrap-dev-env/lib/*.sh bootstrap-dev-env/platforms/*.sh winmetta-platform/scripts/*.sh && shfmt -d .github/*.sh .github/scripts/*.sh bootstrap-dev-env/bootstrap.sh bootstrap-dev-env/lib bootstrap-dev-env/platforms winmetta-platform/scripts/*.sh",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Check Markdown (markdownlint + prettier)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "markdownlint-cli2 '.github/*.md' 'bootstrap-dev-env/*.md' 'bootstrap-dev-env/platforms/*.md' && prettier --check '.github/*.md' 'bootstrap-dev-env/*.md' 'bootstrap-dev-env/platforms/*.md'",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Fix and format Markdown (markdownlint --fix + prettier)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "markdownlint-cli2 --fix '.github/*.md' 'bootstrap-dev-env/*.md' 'bootstrap-dev-env/platforms/*.md'; prettier --write '.github/*.md' 'bootstrap-dev-env/*.md' 'bootstrap-dev-env/platforms/*.md'",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    }
+  ]
+}
