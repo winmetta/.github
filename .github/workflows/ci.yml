@@ -5,6 +5,7 @@ name: CI
 # "checks" because the branch ruleset requires a status check with that name.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
