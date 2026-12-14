@@ -56,6 +56,17 @@ This file intentionally does **not** list repositories, apart from the archived 
   - **Ruleset `default` (active, targets the default branch):** no deleting it, no force-pushes; changes only through a pull request that is squash-merged, with 0 required approvals, stale approvals dismissed on push, all review threads resolved and extra approval for unattributed changes; the `checks` status check must pass; repository admins may bypass (bypass actor: repository role `5`, mode `always`). `rulesets/default.json` in this repo holds the rules but not that bypass entry, so add it when applying.
   - Changing settings or rulesets later also needs the user's explicit confirmation.
 
+### Local development ports
+
+Reserve a distinct range for each repository that runs a local server. Add the allocation here when introducing a server, document its start and stop commands in the repo, and use fixed ports with a clear error when one is occupied. Bind local services to loopback. Browser and automated tests, and agent manual runs, must use ports separate from a developer's running servers. Agents stop only processes they started. Each start recipe has a corresponding `-stop` recipe; never stop an unrelated process merely because it occupies a port.
+
+| Ports     | Repository                                                                     | Allocation                                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6000–6010 | [winmetta-platform](https://github.com/winmetta/winmetta-platform)             | 6000 reserved (browsers block it); 6001 web; 6002 feedback; 6003 book-search stub; 6004 dictionary; 6005 reviews; 6006 standalone book search; 6008 agent web; 6009 browser tests; 6010 agent reviews |
+| 6020–6029 | [audio-recording-service](https://github.com/winmetta/audio-recording-service) | 6020 web; 6021 API; 6022 browser tests; 6023 agent web; 6024 agent API; 6025 local DynamoDB; 6026 test DynamoDB                                                                                       |
+
+Port 6000 is blocked for HTTP by the [Fetch standard](https://fetch.spec.whatwg.org/#port-blocking). Do not use it for web services. Allocate future repos starting at 6030 and check that ports are free before starting services. Retire allocations without reusing them while old checkouts may still run.
+
 ## 4. Guiding Principles Across All Win Metta Projects
 
 These come from the mission and apply to every repo unless the repo's own docs say otherwise:
