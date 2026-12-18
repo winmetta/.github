@@ -27,4 +27,4 @@ Run them from the workspace root (the parent of this repo), or use the tasks in 
 - `bootstrap-winmetta-dev.sh` runs on a fresh Mac, so it stays on bash 3.2, passes `shellcheck` and `shfmt`, and is safe to re-run. Change its behaviour together with `scripts/bootstrap-winmetta-dev.test.sh` and the README's "Developer setup".
 - When the setup changes what it links into the workspace root, update the layout diagram in the README and the matching text in `AGENTS-base.md` in the same change, and add a migration for links older versions created.
 - Changing `rulesets/default.json` or any repository setting needs the user's explicit confirmation (see `AGENTS-base.md`).
-- This repo is public. Keep people, roles, access and operations details out of it; they belong in `winmetta-platform-private`.
+- This repo is public. Keep people, roles, access, internal decisions and operations details in `winmetta-platform-private`.
