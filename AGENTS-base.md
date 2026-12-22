@@ -24,7 +24,7 @@ Win Metta is a California 501(c)(3) nonprofit that preserves and shares **Therav
 - `app.winmetta.org` is the new bilingual site (English and Burmese, labelled Beta), built from the `winmetta-platform` repo (<https://app.winmetta.org/en/>). It holds the Classes and Dhamma Library pages and the **Mini Apps**: small, free tools that need no sign-in and keep their data in the browser, listed at `/<locale>/mini-apps/` (each app at `/<locale>/mini-apps/<slug>/`). They are the **Meditation Bell** (a timer, an alarm and a weekly schedule that ring a bell for a sitting, with CSV import and export; it rings only while the page is open), the **Burmese Text Converter** (Unicode, Zawgyi and Win Innwa) and the **Pāḷi Dictionary**. All three are Beta. The list changes: the registry `winmetta-platform/apps/web/src/lib/mini-apps.ts` and `winmetta-platform/docs/meditation-bell.md` are the source of truth, not this file.
 - `retreat.winmetta.org` was the retreat meditation bell page, built from the archived `winmetta-retreat-web` repo. Since 2026-11-29 it redirects (301) to the Meditation Bell mini app, <https://app.winmetta.org/en/mini-apps/meditation-bell/>. Make bell changes in `winmetta-platform`, never for `retreat.winmetta.org`.
 
-Contact: <contact@winmetta.org>.
+Contact: <hello@winmetta.org>.
 
 ## 2. Discovering Repositories
 
