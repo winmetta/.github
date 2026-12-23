@@ -64,8 +64,9 @@ Reserve a distinct range for each repository that runs a local server. Add the a
 | --------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 6000–6010 | [winmetta-platform](https://github.com/winmetta/winmetta-platform)             | 6000 reserved (browsers block it); 6001 web; 6002 feedback; 6003 book-search stub; 6004 dictionary; 6005 reviews; 6006 standalone book search; 6008 agent web; 6009 browser tests; 6010 agent reviews |
 | 6020–6029 | [audio-recording-service](https://github.com/winmetta/audio-recording-service) | 6020 web; 6021 API; 6022 browser tests; 6023 agent web; 6024 agent API; 6025 local DynamoDB; 6026 test DynamoDB                                                                                       |
+| 6030–6039 | [winmetta-myanmar-ocr](https://github.com/winmetta/winmetta-myanmar-ocr)       | 6030 line-labeling page; 6031 aa-study review pack; 6032 nga-study review pack                                                                                                                        |
 
-Port 6000 is blocked for HTTP by the [Fetch standard](https://fetch.spec.whatwg.org/#port-blocking). Do not use it for web services. Allocate future repos starting at 6030 and check that ports are free before starting services. Retire allocations without reusing them while old checkouts may still run.
+Port 6000 is blocked for HTTP by the [Fetch standard](https://fetch.spec.whatwg.org/#port-blocking). Do not use it for web services. Allocate future repos starting at 6040 and check that ports are free before starting services. Retire allocations without reusing them while old checkouts may still run.
 
 ## 4. Guiding Principles Across All Win Metta Projects
 
